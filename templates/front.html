@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mental Health Assistant</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+    background-image: url("/static/images/5.jpg");
+    background-size: cover;       
+    background-repeat: no-repeat; 
+    background-position: center;  
+    height: 100vh;   
+}
+
+    .chat-box { max-height: 400px; overflow-y: auto; background-color: rgba(212, 199, 199, 0.24);}
+    .user-msg { text-align: right; }
+    .assistant-msg { text-align: left; }
+    .msg { margin: 5px 0; padding: 10px; border-radius: 10px; display: inline-block; }
+    .user-msg .msg { background: #d62350d3; color: white; }
+    .assistant-msg .msg { background: #e9ecef; }
+    .btn{background-color:rgba(212, 34, 117, 0.961);border-color:rgba(231, 115, 206, 0.961);}
+  </style>
+</head>
+<body>
+  <div class="container py-5">
+    <h2 class="assistant-title text-center">💬 Mental Health Assistant</h2>
+    <div id="chatBox" class="chat-box border rounded p-4 mb-5"></div>
+    <div class="input-group">
+      <input type="text" id="userInput" class="form-control" placeholder="Type your message...">
+      <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+    </div>
+</div>
+<style>
+.assistant-title {
+    font-weight: 900;         
+    font-size: 3rem;          
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    color: #ffffff;           
+    letter-spacing: 1px;      
+    background-color: rgba(94, 14, 14, 0.356); 
+    padding: 50px 220px;       
+    border-radius: 10px;      
+    display: inline-block;    
+    text-align: center;      
+    margin: 0 auto;          
+</style>
+
+  <script>
+    async function sendMessage() {
+      const input = document.getElementById("userInput");
+      const message = input.value.trim();
+      if (!message) return;
+
+      const chatBox = document.getElementById("chatBox");
+      chatBox.innerHTML += `<div class="user-msg"><div class="msg">${message}</div></div>`;
+      input.value = "";
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      try {
+        const res = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message })
+        });
+        const data = await res.json();
+
+        chatBox.innerHTML += `<div class="assistant-msg"><div class="msg">${data.reply || data.error}</div></div>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+      } catch (err) {
+        chatBox.innerHTML += `<div class="assistant-msg"><div class="msg"> Error: ${err}</div></div>`;
+      }
+    }
+  </script>
+</body>
+</html>
